@@ -1,0 +1,9 @@
+promo_id,promo_name,promo_type,discount_pct,target_category,start_date,end_date,priority_rank
+PROMO_01,New Year Refresh Sale,Percentage,15.0,Apparel,2025-01-12,2025-01-21,2
+PROMO_02,Spring Tech Surge,Percentage,20.0,Electronics,2025-03-10,2025-03-23,1
+PROMO_03,Sitewide Payday Flash,Percentage,12.0,All,2025-03-20,2025-03-25,2
+PROMO_04,Summer Glow Beauty Week,Percentage,25.0,Beauty,2025-05-11,2025-05-20,1
+PROMO_05,Mid-Year Kitchen & Home Event,Percentage,18.0,Home & Kitchen,2025-07-07,2025-07-18,1
+PROMO_06,Back to Routine Essentials,Percentage,10.0,Groceries,2025-09-08,2025-09-17,1
+PROMO_07,Cyber Week Electronics,Percentage,28.0,Electronics,2025-11-24,2025-12-01,1
+PROMO_08,Holiday Early Bird Bundle,Percentage,15.0,All,2025-11-28,2025-12-07,2

@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "raw_sales_rows": 10955,
+    "raw_products_rows": 18,
+    "raw_promotions_rows": 8,
+    "standardized_non_iso_dates": 8,
+    "duplicate_rows_removed": 18,
+    "negative_or_invalid_rows_removed": 12,
+    "missing_regions_imputed": 10,
+    "inconsistent_discount_flags_fixed": 6,
+    "clean_sales_rows": 10925,
+    "total_gross_revenue": 1631378.92,
+    "total_net_revenue": 1596507.64,
+    "total_discount_given": 34871.28,
+    "total_gross_margin": 894622.04
+  },
+  "edge_cases": {
+    "calendar_days": 365,
+    "zero_sales_days_count": 4,
+    "zero_sales_dates": [
+      "2025-02-16",
+      "2025-04-27",
+      "2025-07-13",
+      "2025-10-19"
+    ],
+    "overlap_days_count": 8,
+    "overlap_dates": [
+      "2025-03-20",
+      "2025-03-21",
+      "2025-03-22",
+      "2025-03-23",
+      "2025-11-28",
+      "2025-11-29",
+      "2025-11-30",
+      "2025-12-01"
+    ],
+    "outlier_upper_fence": 10130.87,
+    "outlier_days_count": 3,
+    "outlier_dates": [
+      "2025-06-12",
+      "2025-08-19",
+      "2025-11-29"
+    ]
+  }
+}

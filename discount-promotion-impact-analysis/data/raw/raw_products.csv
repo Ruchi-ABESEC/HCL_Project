@@ -1,0 +1,19 @@
+product_id,product_name,category,subcategory,unit_price,unit_cost
+P001,AeroSound Wireless Headphones,Electronics,Audio,149.99,68.0
+P002,"Lumina 4K Smart Monitor 27""",Electronics,Displays,329.0,185.0
+P003,PulseFit Smartwatch Pro,Electronics,Wearables,199.0,92.0
+P004,VoltCharge GaN 65W Adapter,Electronics,Accessories,45.0,14.5
+P005,NordicWeave Merino Sweater,Apparel,Knitwear,89.0,31.0
+P006,StrideFlex Running Shoes,Apparel,Footwear,124.0,46.0
+P007,UrbanDenim Slim Jeans,Apparel,Bottoms,74.0,26.0
+P008,BreezeTech Linen Shirt,Apparel,Tops,58.0,19.0
+P009,BaristaPro Espresso Maker,Home & Kitchen,Appliances,249.0,118.0
+P010,ChefEdge 8-Piece Knife Set,Home & Kitchen,Cookware,119.0,42.0
+P011,CloudRest Bamboo Sheet Set,Home & Kitchen,Bedding,95.0,34.0
+P012,PureMist Air Purifier,Home & Kitchen,Appliances,165.0,79.0
+P013,GlowSerum Vitamin C Drops,Beauty,Skincare,42.0,10.5
+P014,VelvetMatte Lip Collection,Beauty,Cosmetics,36.0,9.0
+P015,BotaniCalm Night Cream,Beauty,Skincare,54.0,14.0
+P016,ArtisanRoast Whole Bean 1kg,Groceries,Beverages,28.0,11.0
+P017,ColdPress Extra Virgin Olive Oil,Groceries,Pantry,24.0,10.2
+P018,MatchaZen Ceremonial Tin,Groceries,Beverages,34.0,13.5

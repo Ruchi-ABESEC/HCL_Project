@@ -1,0 +1,90 @@
+// =============================================================================
+// Project 5: Discount and Promotion Impact Analysis
+// Power BI DAX Measures (Star Schema Model)
+// =============================================================================
+
+Total Net Revenue =
+SUM ( fact_sales[net_amount] )
+
+Total Gross Revenue =
+SUM ( fact_sales[gross_amount] )
+
+Total Discount Cost =
+SUM ( fact_sales[discount_amount] )
+
+Total Gross Margin =
+SUM ( fact_sales[gross_margin] )
+
+Gross Margin % =
+DIVIDE ( [Total Gross Margin], [Total Net Revenue], 0 )
+
+Promo Net Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    fact_sales[discount_flag] = 1
+)
+
+Non-Promo Net Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    fact_sales[discount_flag] = 0
+)
+
+Promo Revenue Share % =
+DIVIDE ( [Promo Net Revenue], [Total Net Revenue], 0 )
+
+Calendar Days =
+COUNTROWS ( dim_date )
+
+Zero-Sales Days =
+CALCULATE (
+    COUNTROWS ( dim_date ),
+    FILTER ( dim_date, CALCULATE ( COUNTROWS ( fact_sales ) ) = 0 )
+)
+
+// Average Daily Revenue across full calendar spine (includes $0 zero-sales days)
+Avg Daily Revenue (Calendar Spine) =
+DIVIDE ( [Total Net Revenue], [Calendar Days], 0 )
+
+// Average Daily Revenue excluding statistical outlier days
+Avg Daily Revenue (Excl Outliers) =
+VAR CleanDays =
+    FILTER ( daily_performance, daily_performance[is_outlier_day] = 0 )
+RETURN
+DIVIDE (
+    SUMX ( CleanDays, daily_performance[total_net_revenue] ),
+    COUNTROWS ( CleanDays ),
+    0
+)
+
+// Promo Window Daily Avg vs Non-Promo Baseline Avg
+Promo Window Avg Daily Revenue =
+CALCULATE (
+    [Avg Daily Revenue (Calendar Spine)],
+    dim_date[is_promo_calendar_day] = 1
+)
+
+Non-Promo Baseline Avg Daily Revenue =
+CALCULATE (
+    [Avg Daily Revenue (Calendar Spine)],
+    dim_date[is_promo_calendar_day] = 0
+)
+
+Overall Promo Uplift % =
+DIVIDE (
+    [Promo Window Avg Daily Revenue] - [Non-Promo Baseline Avg Daily Revenue],
+    [Non-Promo Baseline Avg Daily Revenue],
+    0
+)
+
+Campaign Uplift vs Baseline % =
+AVERAGE ( promo_uplift_summary[uplift_vs_baseline_pct] ) / 100
+
+Campaign Uplift Excl Outliers % =
+AVERAGE ( promo_uplift_summary[uplift_excl_outliers_pct] ) / 100
+
+Overlap Day Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    dim_date[is_overlap_day] = 1
+)

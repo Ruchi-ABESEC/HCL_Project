@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discount &amp; Promotion Impact Analysis | Retail Analytics Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Discount &amp; Promotion Impact Analysis</h1>
+      <p>Project 5 &middot; Retail &amp; E-Commerce &middot; Before/After Uplift, Conditional SQL Aggregation &amp; Edge-Case Audit</p>
+    </div>
+    <div class="badge-strip">
+      <span class="badge">FY 2025 &middot; 365 Calendar Days</span>
+      <span class="badge">8 Campaigns &middot; 10,925 Clean Orders</span>
+      <span class="badge">Python + SQLite/Oracle SQL Parity: 0.00 pp</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Interactive Power BI-style Slicers -->
+    <section class="slicers-bar" aria-label="Dashboard Slicers">
+      <div class="slicer-group">
+        <label for="slicer-category">Category</label>
+        <select id="slicer-category">
+          <option value="All">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Apparel">Apparel</option>
+          <option value="Home & Kitchen">Home &amp; Kitchen</option>
+          <option value="Beauty">Beauty</option>
+          <option value="Groceries">Groceries</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="slicer-region">Region</label>
+        <select id="slicer-region">
+          <option value="All">All Regions</option>
+          <option value="North">North</option>
+          <option value="South">South</option>
+          <option value="East">East</option>
+          <option value="West">West</option>
+          <option value="Unknown">Unknown (Imputed)</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <label for="slicer-channel">Channel</label>
+        <select id="slicer-channel">
+          <option value="All">All Channels</option>
+          <option value="Web">Web</option>
+          <option value="Mobile App">Mobile App</option>
+          <option value="Marketplace">Marketplace</option>
+        </select>
+      </div>
+      <div class="toggle-group">
+        <label class="toggle-pill" title="Exclude 3 statistical spike days (2025-06-12, 2025-08-19, 2025-11-29)">
+          <input type="checkbox" id="toggle-outliers" />
+          Exclude Outlier Days (3)
+        </label>
+        <label class="toggle-pill" title="Exclude 8 overlapping campaign days">
+          <input type="checkbox" id="toggle-overlaps" />
+          Exclude Overlap Days (8)
+        </label>
+        <button class="btn-reset" id="btn-reset" type="button">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview" type="button">1. Executive Overview</button>
+      <button class="tab-btn" data-tab="campaigns" type="button">2. Before / After &amp; Campaign Uplift</button>
+      <button class="tab-btn" data-tab="edge-cases" type="button">3. Edge Cases &amp; Data Quality</button>
+      <button class="tab-btn" data-tab="sql-dax" type="button">4. Oracle SQL &amp; Power BI DAX</button>
+    </nav>
+
+    <!-- TAB 1: EXECUTIVE OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Daily Net Revenue vs. Non-Promo Baseline (365-Day Calendar Spine)</h2>
+            <p class="card-subtitle">Shaded bands mark promotional windows; red dots mark $0 zero-sales days; amber rings mark statistical outlier days.</p>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:#60a5fa"></span>Daily Revenue</span>
+            <span class="legend-item"><span class="dot" style="background:rgba(129,140,248,0.28);border:1px solid #818cf8"></span>Promo Window</span>
+            <span class="legend-item"><span class="dot" style="background:#34d399"></span>Non-Promo Baseline</span>
+            <span class="legend-item"><span class="dot" style="background:#fbbf24"></span>Outlier Day</span>
+            <span class="legend-item"><span class="dot" style="background:#fb7185"></span>Zero-Sales Day</span>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-daily"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Category Conditional Aggregation: Promo vs. Non-Promo</h2>
+              <p class="card-subtitle">SQL <code>SUM(CASE WHEN discount_flag=1 ...)</code> split &amp; margin comparison</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot" style="background:#818cf8"></span>Promo Revenue</span>
+              <span class="legend-item"><span class="dot" style="background:#475569"></span>Non-Promo Revenue</span>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-category"></div>
+          <div class="table-wrap" style="margin-top:12px">
+            <table id="tbl-category"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Monthly Revenue Mix (Promo vs. Non-Promo)</h2>
+              <p class="card-subtitle">Seasonal peaks in March (Spring Tech), July (Kitchen), and Nov/Dec (Cyber &amp; Holiday)</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot" style="background:#818cf8"></span>Promo</span>
+              <span class="legend-item"><span class="dot" style="background:#334155"></span>Non-Promo</span>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-monthly"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BEFORE/AFTER & CAMPAIGN UPLIFT -->
+    <section id="tab-campaigns" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Promotion Uplift Scorecard (Click Any Campaign to Drill Down)</h2>
+            <p class="card-subtitle">Compares Promo Window against equal-length Before/After windows and full-year Non-Promo Baseline, with Outlier &amp; Overlap adjustments.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-promos"></table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="detail-title">Before &rarr; Promo &rarr; After Trajectory</h2>
+              <p class="card-subtitle" id="detail-subtitle">Select a campaign above to inspect pre-promo, promo, and post-promo daily revenue</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot" style="background:#475569"></span>Before</span>
+              <span class="legend-item"><span class="dot" style="background:#818cf8"></span>During Promo</span>
+              <span class="legend-item"><span class="dot" style="background:#38bdf8"></span>After</span>
+              <span class="legend-item"><span class="dot" style="background:#34d399"></span>Baseline Avg</span>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-trajectory"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Product Drill-Down Inside Selected Campaign</h2>
+              <p class="card-subtitle">SKU-level net revenue, discount cost, and gross margin during the campaign window</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="tbl-promo-products"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EDGE CASES & DATA QUALITY -->
+    <section id="tab-edge-cases" class="tab-panel">
+      <div class="kpi-grid" id="edge-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Test Case 1: Overlapping Promotions (8 Days)</h2>
+              <p class="card-subtitle">Resolved via <code>priority_rank</code> primary attribution so total revenue is never double-counted.</p>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="tbl-overlaps"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Test Case 2: Zero-Sales Days (4 Days)</h2>
+              <p class="card-subtitle">Preserved via <code>DIM_DATE</code> calendar spine left join so $0 days count in baseline averages.</p>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="tbl-zero-days"></table></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Test Case 3: Statistical Outlier Days (3 Days)</h2>
+              <p class="card-subtitle">Flagged using Tukey upper fence (<code>Q3 + 3.0*IQR</code>) and <code>z &gt; 3.0</code>.</p>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="tbl-outliers"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Python ETL Data Quality &amp; Cleaning Audit</h2>
+              <p class="card-subtitle">Reconciled from <code>raw_sales_transactions.csv</code> to <code>clean_sales_transactions.csv</code></p>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="tbl-audit"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ORACLE SQL & POWER BI DAX -->
+    <section id="tab-sql-dax" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Oracle SQL Conditional Aggregation (<code>03_conditional_aggregation.sql</code>)</h2>
+              <p class="card-subtitle">Verified at 0.00 percentage-point diff against Python uplift outputs</p>
+            </div>
+          </div>
+          <pre class="code-block" id="pre-sql"></pre>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Power BI DAX Measure Library (<code>dax_measures.dax</code>)</h2>
+              <p class="card-subtitle">Ready-to-paste star-schema measures for Power BI Desktop</p>
+            </div>
+          </div>
+          <pre class="code-block" id="pre-dax"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="chart-tooltip" id="tooltip"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
